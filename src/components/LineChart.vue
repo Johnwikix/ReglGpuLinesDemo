@@ -179,6 +179,7 @@ function onMouseMove(e: MouseEvent) {
     yMin: dragStartVp.yMin + dy,
     yMax: dragStartVp.yMax + dy,
   })
+  ensureFrame()
 }
 
 function onMouseUp() {
