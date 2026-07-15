@@ -41,11 +41,15 @@ export function drawGrid(
   h: number,
   dpr: number,
   vp: Viewport,
+  xLabel?: string,
+  yLabel?: string,
 ) {
   ctx.save()
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
   ctx.scale(dpr, dpr)
+
+  const labelGap = yLabel ? 22 : 6
 
   const xTicks = computeTicks(vp.xMin, vp.xMax, 8)
   const yTicks = computeTicks(vp.yMin, vp.yMax, 6)
@@ -62,7 +66,7 @@ export function drawGrid(
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke()
   }
 
-  // Zero lines slightly brighter
+  // Zero lines
   ctx.strokeStyle = 'rgba(255,255,255,0.15)'
   if (vp.xMin <= 0 && vp.xMax >= 0) {
     const x = ((-vp.xMin) / (vp.xMax - vp.xMin)) * w
@@ -73,30 +77,50 @@ export function drawGrid(
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke()
   }
 
+  // Tick labels
   ctx.fillStyle = 'rgba(255,255,255,0.35)'
   ctx.font = '10px system-ui, sans-serif'
+
   ctx.textAlign = 'center'
   ctx.textBaseline = 'top'
-
-  const labelPad = 4
+  const xLabelH = xLabel ? 16 : 4
   for (const t of xTicks) {
     const x = ((t - vp.xMin) / (vp.xMax - vp.xMin)) * w
-    ctx.fillText(fmt(t), x, h - labelPad - 10)
+    ctx.fillText(fmt(t), x, h - xLabelH - 12)
   }
 
   ctx.textAlign = 'right'
   ctx.textBaseline = 'middle'
   for (const t of yTicks) {
     const y = (1 - (t - vp.yMin) / (vp.yMax - vp.yMin)) * h
-    ctx.fillText(fmt(t), w - labelPad - 10, y)
+    ctx.fillText(fmt(t), w - labelGap - 10, y)
   }
 
-  // Left-side y labels (inside the chart)
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
   for (const t of yTicks) {
     const y = (1 - (t - vp.yMin) / (vp.yMax - vp.yMin)) * h
-    ctx.fillText(fmt(t), labelPad, y)
+    ctx.fillText(fmt(t), labelGap, y)
+  }
+
+  // Axis titles
+  if (xLabel) {
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'
+    ctx.font = '11px system-ui, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'bottom'
+    ctx.fillText(xLabel, w / 2, h - 6)
+  }
+  if (yLabel) {
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'
+    ctx.font = '11px system-ui, sans-serif'
+    ctx.save()
+    ctx.translate(12, h / 2)
+    ctx.rotate(-Math.PI / 2)
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'bottom'
+    ctx.fillText(yLabel, 0, 0)
+    ctx.restore()
   }
 
   ctx.restore()

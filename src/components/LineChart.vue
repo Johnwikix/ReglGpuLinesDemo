@@ -29,11 +29,15 @@ const props = withDefaults(defineProps<{
   lineWidth?: number
   yMin?: number
   yMax?: number
+  xLabel?: string
+  yLabel?: string
 }>(), {
   color: () => [0.3, 0.6, 1.0],
   lineWidth: 1.5,
   yMin: -1.2,
   yMax: 1.2,
+  xLabel: '',
+  yLabel: '',
 })
 
 const containerRef = ref<HTMLDivElement>()
@@ -208,7 +212,7 @@ function drawGridIfDirty() {
   if (!gc) return
   const ctx = gc.getContext('2d')
   if (!ctx) return
-  drawGrid(ctx, canvasW / dpr, canvasH / dpr, dpr, viewport.value)
+  drawGrid(ctx, canvasW / dpr, canvasH / dpr, dpr, viewport.value, props.xLabel, props.yLabel)
 }
 
 // --- WebGL ---
@@ -295,10 +299,16 @@ function frame() {
     }
 
     const vp = viewport.value
-    const sx = 2.0 / (vp.xMax - vp.xMin)
-    const ox = -1.0 - vp.xMin * sx
-    const sy = 2.0 / (vp.yMax - vp.yMin)
-    const oy = -1.0 - vp.yMin * sy
+    const cw = canvasW / dpr
+    const ch = canvasH / dpr
+    const padLeft = 22 / cw
+    const padRight = 8 / cw
+    const padTop = 8 / ch
+    const padBottom = 22 / ch
+    const sx = 2 * (1 - padLeft - padRight) / (vp.xMax - vp.xMin)
+    const ox = 2 * padLeft - 1 - vp.xMin * sx
+    const sy = 2 * (1 - padTop - padBottom) / (vp.yMax - vp.yMin)
+    const oy = 2 * padBottom - 1 - vp.yMin * sy
 
     if (s.count >= 2) {
       const props0: any = {

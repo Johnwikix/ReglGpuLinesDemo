@@ -13,6 +13,8 @@
         :line-width="ch.lineWidth"
         :y-min="ch.yMin"
         :y-max="ch.yMax"
+        :x-label="ch.xLabel"
+        :y-label="ch.yLabel"
       />
     </div>
     <footer class="footer">
@@ -74,6 +76,8 @@ function buildChart(i: number) {
     lineWidth: 1.5,
     yMin: yRanges[i][0],
     yMax: yRanges[i][1],
+    xLabel: labels[i],
+    yLabel: 'Amplitude',
   }
 }
 
